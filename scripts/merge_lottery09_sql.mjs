@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const dir = path.resolve(import.meta.dirname, '..', '..', 'mysql-aoMen6HeCai', '2.1-DB-Init数据库SQL');
+const dir = path.resolve(import.meta.dirname, '..', '..', 'myself-aoMen6HeCai', '2.1-DB-Init数据库SQL');
 const outName = 'lottery_09_整合版-手机端菜单-平台排序-登录检查扩展.sql';
 
 const read = (name) => fs.readFileSync(path.join(dir, name), 'utf8').replace(/\r\n/g, '\n');

@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 a=s.index('            <Card title="本月特码"'); b=s.index("            </Card>",a)+len("            </Card>")
 new='''            <Card title="本月特码" sub={`${data.month}：左侧按开奖先后排列（从左到右、从上到下，左上角小数字 = 本月第几期）；球色 = 波色，球下为特肖`}>

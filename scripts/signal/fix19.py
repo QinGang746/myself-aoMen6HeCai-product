@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 a=s.index("                    <Box sx={{ display: 'flex', gap: 0.25, mt: 0.5 }}>"); b=s.index("                    </Box>\n",a)+len("                    </Box>\n")
 new='''                    <Box sx={{ display: 'flex', gap: 0.25, mt: 0.5 }}>

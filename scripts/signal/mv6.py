@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 s=s.replace("import PredictionRight, { type PvPlatform } from '@/components/PredictionRight';","import PredictionPane from '@/components/PredictionPane';",1)
 s=s.replace("  view: { platforms: PvPlatform[]; recent: any[] };\n","",1)

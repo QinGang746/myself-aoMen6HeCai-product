@@ -32,7 +32,7 @@ export async function GET(req: Request) {
          ${type ? 'AND p.predict_type = ?' : ''}
        GROUP BY COALESCE(i.source_sheet, p.source_sheet), p.predict_type, p.platform_name, p.channel_name`,
       ...(type ? [[type]] as any : []));
-    const sortRows = await query<any>('SELECT plat_name, plat_predict_name, plat_sort_no FROM platform_info WHERE deleted_at IS NULL');
+    const sortRows = await query<any>('SELECT plat_name, plat_predict_name, plat_sort_no FROM platform_info WHERE deleted_at IS NULL AND plat_status = 1');
     const sortMap = new Map<string, number>(
       sortRows.filter((r) => r.plat_sort_no != null).map((r) => [`${r.plat_name}\u0001${r.plat_predict_name ?? ''}`, Number(r.plat_sort_no)]),
     );
@@ -121,7 +121,7 @@ export async function GET(req: Request) {
     }));
 
     const [focusRow] = await query<any>(
-      `SELECT COUNT(*) n FROM platform_info WHERE deleted_at IS NULL AND plat_focus = 1`,
+      `SELECT COUNT(*) n FROM platform_info WHERE deleted_at IS NULL AND plat_status = 1 AND plat_focus = 1`,
     );
     return { sheets, sheet, type, all, months, groups, focusCount: Number(focusRow?.n ?? 0) };
     }));

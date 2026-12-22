@@ -54,14 +54,16 @@ function parseUntil(req: Request): Until {
 
 async function loadPreds(u: Until): Promise<SmartPred[]> {
   const rows = await query<PredRow>(
-    `SELECT platform_id pid, platform_name, channel_name,
-            DATE_FORMAT(draw_date,'%Y-%m-%d') d, prediction_content content,
-            killed_content killed, hit_result h
-       FROM prediction_record
-      WHERE deleted_at IS NULL AND predict_type = '9肖' AND platform_id IS NOT NULL
-        AND prediction_content NOT IN ('不确定','不明确')
+    `SELECT p.platform_id pid, p.platform_name, p.channel_name,
+            DATE_FORMAT(p.draw_date,'%Y-%m-%d') d, p.prediction_content content,
+            p.killed_content killed, p.hit_result h
+       FROM prediction_record p
+       LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+      WHERE p.deleted_at IS NULL AND p.predict_type = '9肖' AND p.platform_id IS NOT NULL
+        AND (i.id IS NULL OR i.plat_status = 1)
+        AND p.prediction_content NOT IN ('不确定','不明确')
         ${u.sql}
-      ORDER BY draw_date, id`,
+      ORDER BY p.draw_date, p.id`,
     u.args,
   );
   return mapPreds(rows);
@@ -145,13 +147,15 @@ export async function GET(req: Request, ctx: { params: Promise<{ scope: string }
       return json(await cached(`signals:${u.sql}:${JSON.stringify(u.args)}:${auth.user.id}`, 30_000, async () => {
       const [predsAllRaw, drawRows, platformUrls] = await Promise.all([
         query<PredRow>(
-          `SELECT platform_id pid, platform_name, channel_name, predict_type pt,
-                  DATE_FORMAT(draw_date,'%Y-%m-%d') d, prediction_content content,
-                  killed_content killed, hit_result h
-             FROM prediction_record
-            WHERE deleted_at IS NULL AND platform_id IS NOT NULL
-              AND hit_result IN ('命中','未命中','待开奖') ${u.sql}
-            ORDER BY draw_date, id`,
+          `SELECT p.platform_id pid, p.platform_name, p.channel_name, p.predict_type pt,
+                  DATE_FORMAT(p.draw_date,'%Y-%m-%d') d, p.prediction_content content,
+                  p.killed_content killed, p.hit_result h
+             FROM prediction_record p
+             LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+            WHERE p.deleted_at IS NULL AND p.platform_id IS NOT NULL
+              AND (i.id IS NULL OR i.plat_status = 1)
+              AND p.hit_result IN ('命中','未命中','待开奖') ${u.sql}
+            ORDER BY p.draw_date, p.id`,
           u.args,
         ),
         loadDraws(u),

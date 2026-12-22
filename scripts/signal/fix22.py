@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 s=s.replace("每 5 期一小格、每 10 期一大格","每 1 期一小格、每 10 期一大格",1)
 s=s.replace("Array.from({ length: Math.floor(SCALE / 5) + 1 }, (_, i) => i * 5)","Array.from({ length: SCALE + 1 }, (_, i) => i)",1)

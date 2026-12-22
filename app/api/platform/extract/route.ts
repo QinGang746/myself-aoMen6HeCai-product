@@ -31,7 +31,11 @@ export async function GET(req: Request) {
     // 选了具体类型时，用包含该类型的分组（日期导航仍按该分组的 sheet）
     if (typeParam) group = GROUPS.find((g) => g.order.includes(typeParam)) ?? group;
     const nav = await dayNavData(group.sheets, { usePlatformSheet: true, allSheets: true });
-    const latest = (await query<any>('SELECT MAX(draw_date) d FROM prediction_record WHERE deleted_at IS NULL'))[0]?.d as string | null;
+    const latest = (await query<any>(
+      `SELECT MAX(p.draw_date) d FROM prediction_record p
+         LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+        WHERE p.deleted_at IS NULL AND (i.id IS NULL OR i.plat_status = 1)`,
+    ))[0]?.d as string | null;
     const date = isDate(sp.get('date')) ? (sp.get('date') as string) : latest;
     const tabCounts: Record<string, number> = {};
     if (!date) return json({ date: null, group: group.key, ...nav, tabCounts, focusCount: 0, rows: [] });
@@ -138,7 +142,7 @@ export async function GET(req: Request) {
       };
     });
     const [focusRow] = await query<any>(
-      `SELECT COUNT(*) n FROM platform_info WHERE deleted_at IS NULL AND plat_focus = 1`,
+      `SELECT COUNT(*) n FROM platform_info WHERE deleted_at IS NULL AND plat_status = 1 AND plat_focus = 1`,
     );
     return json({ date, group: all ? 'all' : group.key, ...nav, tabCounts, focusCount: Number(focusRow?.n ?? 0),
       issue: iss.issue, hasDraw: iss.hasDraw, prevIssue, prevDate,

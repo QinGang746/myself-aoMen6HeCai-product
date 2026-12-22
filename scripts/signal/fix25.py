@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 s=s.replace("height: 38, mb: 2, fontSize: 11","height: 18, mb: 2, fontSize: 11",1)
 s=s.replace("left: 0, top: 19, color","left: 0, color",1).replace("right: 0, top: 19, color","right: 0, color",1)

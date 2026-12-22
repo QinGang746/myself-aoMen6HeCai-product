@@ -4,7 +4,7 @@
 输出：public/icons/icon-192.png、icon-512.png、maskable-512.png、apple-touch-icon.png、favicon-32.png、public/favicon.ico
 图标源图：scripts/icon-source.png（1024×1024）。当前素材为 Ant Design Icons「trophy」
 （@ant-design/icons-svg，MIT License）在品牌蓝渐变底上渲染；源图不存在时回退到下方纯 PIL 绘制。
-原生 App 图标源图在独立工程：mysql-aoMen6HeCai-product-app/assets/logo.png
+原生 App 图标源图在独立工程：myself-aoMen6HeCai-product-app/assets/logo.png
 """
 from pathlib import Path
 from PIL import Image, ImageDraw

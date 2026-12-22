@@ -31,14 +31,15 @@ export function maxHitMiss(rows: HistRow[]): Map<number, { hit: number; miss: nu
 export async function recalcPlatformHist(): Promise<{ updated: number; total: number; noData: number; elapsedMs: number }> {
   const started = Date.now();
   const rows = await query<HistRow>(
-    `SELECT platform_id pid, hit_result h, prediction_content c
-       FROM prediction_record
-      WHERE deleted_at IS NULL AND platform_id IS NOT NULL
-        AND hit_result IN ('命中','未命中','待开奖')
-      ORDER BY platform_id, draw_date, id`,
+    `SELECT p.platform_id pid, p.hit_result h, p.prediction_content c
+       FROM prediction_record p
+       JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL AND i.plat_status = 1
+      WHERE p.deleted_at IS NULL AND p.platform_id IS NOT NULL
+        AND p.hit_result IN ('命中','未命中','待开奖')
+      ORDER BY p.platform_id, p.draw_date, p.id`,
   );
   const stats = maxHitMiss(rows);
-  const live = await query<{ id: number }>(`SELECT id FROM platform_info WHERE deleted_at IS NULL`);
+  const live = await query<{ id: number }>(`SELECT id FROM platform_info WHERE deleted_at IS NULL AND plat_status = 1`);
   const liveIds = new Set(live.map((r) => Number(r.id)));
 
   let updated = 0;

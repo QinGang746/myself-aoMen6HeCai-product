@@ -78,7 +78,7 @@ COMMIT;
 SELECT fetch_tag, COUNT(*) n FROM platform_info WHERE deleted_at IS NULL GROUP BY fetch_tag ORDER BY n DESC;
 `;
 
-const dest = path.join(process.cwd(), '..', 'mysql-aoMen6HeCai', '2.1-DB-Init数据库SQL', 'lottery_20-线上平台数据清洗-按栏目名同步.sql');
+const dest = path.join(process.cwd(), '..', 'myself-aoMen6HeCai', '2.1-DB-Init数据库SQL', 'lottery_20-线上平台数据清洗-按栏目名同步.sql');
 fs.writeFileSync(dest, out, 'utf8');
 console.log(`generated: ${dest}`);
 console.log(`rows=${rows.length} dupNames=${dupNames.length}`);

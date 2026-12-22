@@ -38,13 +38,15 @@ function untilOf(d: string): Until { return { sql: 'AND draw_date <= ?', args: [
 type PredRow = SnapshotPred;
 async function loadPredsAll(u: Until): Promise<PredRow[]> {
   return query<PredRow>(
-    `SELECT platform_id pid, platform_name, channel_name, predict_type pt,
-            DATE_FORMAT(draw_date,'%Y-%m-%d') d, prediction_content content,
-            killed_content killed, hit_result h
-       FROM prediction_record
-      WHERE deleted_at IS NULL AND platform_id IS NOT NULL
-        AND hit_result IN ('命中','未命中','待开奖') ${u.sql}
-      ORDER BY draw_date, id`,
+    `SELECT p.platform_id pid, p.platform_name, p.channel_name, p.predict_type pt,
+            DATE_FORMAT(p.draw_date,'%Y-%m-%d') d, p.prediction_content content,
+            p.killed_content killed, p.hit_result h
+       FROM prediction_record p
+       LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+      WHERE p.deleted_at IS NULL AND p.platform_id IS NOT NULL
+        AND (i.id IS NULL OR i.plat_status = 1)
+        AND p.hit_result IN ('命中','未命中','待开奖') ${u.sql}
+      ORDER BY p.draw_date, p.id`,
     u.args,
   );
 }
@@ -52,14 +54,16 @@ async function loadPredsAll(u: Until): Promise<PredRow[]> {
 type PredAggRow = { pid: number; platform: string; channel: string; type: string; n: number; hits: number };
 async function loadPredAgg(u: Until, types?: string[]): Promise<PredAggRow[]> {
   return cached(`predAgg:${u.sql}:${JSON.stringify(u.args)}:${(types ?? []).join(',')}`, 60_000, async () => {
-    const typeSql = types?.length ? ' AND predict_type IN (?)' : '';
+    const typeSql = types?.length ? ' AND p.predict_type IN (?)' : '';
     const rows = await query<any>(
-      `SELECT platform_id pid, platform_name, IFNULL(channel_name,'') channel_name, predict_type pt,
-              COUNT(*) n, SUM(hit_result = '命中') hits
-         FROM prediction_record FORCE INDEX (idx_hit_agg)
-        WHERE deleted_at IS NULL AND platform_id IS NOT NULL
-          AND hit_result IN ('命中','未命中') AND prediction_content NOT IN ('不确定','不明确') ${u.sql}${typeSql}
-        GROUP BY platform_id, platform_name, channel_name, predict_type`,
+      `SELECT p.platform_id pid, p.platform_name, IFNULL(p.channel_name,'') channel_name, p.predict_type pt,
+              COUNT(*) n, SUM(p.hit_result = '命中') hits
+         FROM prediction_record p FORCE INDEX (idx_hit_agg)
+         LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+        WHERE p.deleted_at IS NULL AND p.platform_id IS NOT NULL
+          AND (i.id IS NULL OR i.plat_status = 1)
+          AND p.hit_result IN ('命中','未命中') AND p.prediction_content NOT IN ('不确定','不明确') ${u.sql}${typeSql}
+        GROUP BY p.platform_id, p.platform_name, p.channel_name, p.predict_type`,
       types?.length ? [...u.args, types] : u.args,
     );
     return rows.map((r) => ({ pid: Number(r.pid), platform: r.platform_name, channel: r.channel_name, type: String(r.pt), n: Number(r.n), hits: Number(r.hits) }));
@@ -181,24 +185,33 @@ export async function GET(req: Request, ctx: { params: Promise<{ scope: string }
     }
 
     if (scope === 'health') {
+      const activePred = `FROM prediction_record p
+        LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+       WHERE p.deleted_at IS NULL AND (i.id IS NULL OR i.plat_status = 1)`;
       const [latestDraw, latestPred, drawCount, predCount, missing, silent] = await Promise.all([
         query<{ d: string }>(`SELECT DATE_FORMAT(MAX(draw_date),'%Y-%m-%d') d FROM draw_history WHERE status = 1`),
-        query<{ d: string }>(`SELECT DATE_FORMAT(MAX(draw_date),'%Y-%m-%d') d FROM prediction_record WHERE deleted_at IS NULL`),
+        query<{ d: string }>(`SELECT DATE_FORMAT(MAX(p.draw_date),'%Y-%m-%d') d ${activePred}`),
         query<{ n: number }>(`SELECT COUNT(*) n FROM draw_history WHERE status = 1`),
-        query<{ n: number }>(`SELECT COUNT(*) n FROM prediction_record WHERE deleted_at IS NULL`),
+        query<{ n: number }>(`SELECT COUNT(*) n ${activePred}`),
         query<{ d: string; i: string }>(
           `SELECT DATE_FORMAT(h.draw_date,'%Y-%m-%d') d, h.issue_number i
              FROM draw_history h
-             LEFT JOIN (SELECT DISTINCT draw_date FROM prediction_record WHERE deleted_at IS NULL) p ON p.draw_date = h.draw_date
+             LEFT JOIN (
+               SELECT DISTINCT p.draw_date FROM prediction_record p
+               LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+               WHERE p.deleted_at IS NULL AND (i.id IS NULL OR i.plat_status = 1)
+             ) p ON p.draw_date = h.draw_date
             WHERE h.status = 1 AND p.draw_date IS NULL ${u.sql.replace('draw_date', 'h.draw_date')}
             ORDER BY h.draw_date DESC LIMIT 90`,
           u.args,
         ),
         query<{ pid: number; platform: string; latest: string; behind: number }>(
-          `SELECT platform_id pid, platform_name platform, DATE_FORMAT(MAX(draw_date),'%Y-%m-%d') latest,
-                  DATEDIFF((SELECT MAX(draw_date) FROM draw_history WHERE status = 1), MAX(draw_date)) behind
-             FROM prediction_record WHERE deleted_at IS NULL AND platform_id IS NOT NULL
-            GROUP BY platform_id, platform_name
+          `SELECT p.platform_id pid, p.platform_name platform, DATE_FORMAT(MAX(p.draw_date),'%Y-%m-%d') latest,
+                  DATEDIFF((SELECT MAX(draw_date) FROM draw_history WHERE status = 1), MAX(p.draw_date)) behind
+             FROM prediction_record p
+             JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL AND i.plat_status = 1
+            WHERE p.deleted_at IS NULL AND p.platform_id IS NOT NULL
+            GROUP BY p.platform_id, p.platform_name
             HAVING behind > 0 ORDER BY behind DESC LIMIT 100`,
         ),
       ]);

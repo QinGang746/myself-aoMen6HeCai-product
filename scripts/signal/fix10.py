@@ -1,5 +1,5 @@
 import re
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 s=s.replace("color: '#d32f2f', fontWeight: 600, mb: 0.75","color: '#d32f2f', mb: 0.75",1)
 s=s.replace("function Card({ title, sub, tip, children }: { title: string; sub?: string;","function Card({ title, sub, subColor, tip, children }: { title: string; sub?: string; subColor?: string;",1)

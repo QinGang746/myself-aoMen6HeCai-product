@@ -1,5 +1,5 @@
 import re
-root=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product'
+root=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product'
 vp=root+r'\app\platform\view\page.tsx'
 s=open(vp,encoding='utf-8').read()
 # --- pieces to move ---

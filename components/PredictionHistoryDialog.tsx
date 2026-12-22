@@ -63,6 +63,7 @@ export default function PredictionHistoryDialog({
   };
   const saveEntry = async () => {
     if (!entry || saving) return;
+    const rec = entry;
     const content = entryContent.trim();
     if (!content) { setEntryErr('请填写预测内容'); return; }
     setSaving(true);
@@ -79,7 +80,7 @@ export default function PredictionHistoryDialog({
       const d = await r.json().catch(() => ({}));
       if (!r.ok || d.error) { setEntryErr(d.error || '保存失败'); return; }
       setEntry(null);
-      setNotice(`已录入：${d.content}（${d.hit}）`);
+      setNotice(`已录入：${d.content}（${d.hit}）· ${rec.date} ${rec.issue}期；平台预测请切到 ${rec.date.slice(0, 7)}，预测录入请切到 ${rec.date}`);
       setTick((t) => t + 1);
     } catch (e) {
       setEntryErr(String(e));
@@ -229,7 +230,7 @@ export default function PredictionHistoryDialog({
               </FormRow>
               <FormRow label="平台名称">{entry.platform || platformName || data?.platformName || '—'}</FormRow>
               <FormRow label="栏目名称">{channelName || data?.channel || '—'}</FormRow>
-              <FormRow label="期数">{entry.issue ? `${entry.issue} 期` : '—'}</FormRow>
+              <FormRow label="期数">{entry.issue ? `${entry.date} · ${entry.issue} 期` : (entry.date || '—')}</FormRow>
               <FormRow label="预测内容">
                 <TextField size="small" fullWidth value={entryContent}
                   onChange={(e) => { setEntryContent(e.target.value); setEntryErr(''); }}

@@ -1,0 +1,18 @@
+
+> aomen6hecai-product@0.1.0 dev
+> next dev --webpack -p 3000
+
+▲ Next.js 16.4.5 (webpack)
+- Local:         http://localhost:3000
+- Network:       http://10.244.230.64:3000
+- Environments: .env.local
+✓ Ready in 23.7s
+✓ Running next.config.ts took 1472ms
+
+○ Compiling proxy ...
+○ Compiling /login/page ...
+ GET /login 200 in 48s (next.js: 44s, proxy.ts: 1078ms, application-code: 3.0s)
+ GET /login 200 in 533ms (next.js: 161ms, proxy.ts: 104ms, application-code: 269ms)
+ GET /login 200 in 2.3s (next.js: 263ms, proxy.ts: 75ms, application-code: 1949ms)
+ GET /login 200 in 625ms (next.js: 42ms, proxy.ts: 27ms, application-code: 556ms)
+ GET /login 200 in 404ms (next.js: 14ms, proxy.ts: 22ms, application-code: 368ms)

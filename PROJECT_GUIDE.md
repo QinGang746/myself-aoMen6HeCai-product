@@ -1,6 +1,6 @@
 # 澳门六合彩数据看板 · AI 开发必读（PROJECT_GUIDE）
 
-> 适用目录：`E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product`
+> 适用目录：`E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product`
 > 最后更新：2026-12-11（本次增量核实见 0.1）
 > 用途：换 AI 模型/新会话接手时，先读这份文档，避免踩项目约定和历史坑。
 
@@ -49,8 +49,8 @@
 | 构建 | `npx next build --webpack`（服务器必须带 `--webpack`） |
 | 产物 | `output: 'standalone'`，`serverExternalPackages: ['mysql2']` |
 | 服务器 | CentOS 8 / glibc 2.28 / Node ≥ 20.9 / pm2 进程名 `aomen` |
-| 部署手册 | 上级目录 `mysql-aoMen6HeCai/数据看板项目-部署踩坑与升级手册.md` |
-| 版本记录 | 上级目录 `mysql-aoMen6HeCai/数据看板项目-版本记录.md`（只放变更历史，不放部署步骤） |
+| 部署手册 | 上级目录 `myself-aoMen6HeCai/数据看板项目-部署踩坑与升级手册.md` |
+| 版本记录 | 上级目录 `myself-aoMen6HeCai/数据看板项目-版本记录.md`（只放变更历史，不放部署步骤） |
 
 **不要自动启动/重启 Next 服务**；构建和启动交给用户手动执行。类型检查可以跑 `npx tsc --noEmit`。
 
@@ -64,7 +64,7 @@
 2. 超级管理员在 `getGrantedCodes` 里走角色直通，天然能看到所有启用菜单。
 3. 角色默认权限由 `lib/auth/menus.ts` 的 `getDefaultGrantedCodes(role)` 按 `menu_scope` 动态计算：管理员 = 全部 effectiveScope=business 页面（含配置管理业务页面，排除系统管理）；普通用户 = 总览/历史数据/平台预测三组下的业务页面。**没有**写死的 `DEFAULT_ADMIN_ITEM_CODES` / `DEFAULT_USER_ITEM_CODES`；新增 business 页面自动进入默认。
 4. 配置管理下的页面一般：`parent_code='group.config'`、`mobile_visible=0`、`sort_order` 接在现有项后面。
-5. 菜单 SQL 放在上级目录 `../mysql-aoMen6HeCai/2.1-DB-Init数据库SQL/lottery_XX-描述.sql`（**根目录**），必须幂等；生成后不要自行移动/归档，移动由用户手动操作。
+5. 菜单 SQL 放在上级目录 `../myself-aoMen6HeCai/2.1-DB-Init数据库SQL/lottery_XX-描述.sql`（**根目录**），必须幂等；生成后不要自行移动/归档，移动由用户手动操作。
 6. 应用 SQL：`node scripts/apply_sql_file.mjs lottery_XX-描述.sql`（脚本把参数拼到 `2.1-DB-Init数据库SQL` 根目录；读取 `.env.local`，不要打印凭据）。
 7. 新菜单默认 `menu_scope='business'`；需要敏感保护时，由超管在「权限配置 → 系统菜单」标记，或在 SQL 中显式设为 `system`。
 
@@ -483,7 +483,7 @@ ON DUPLICATE KEY UPDATE
 
 ### 6.3 新增 SQL 迁移
 
-1. 文件名：`lottery_XX-描述.sql`（放在上级目录 `../mysql-aoMen6HeCai/2.1-DB-Init数据库SQL/` **根目录**；XX 接着现有编号；当前最新为 `lottery_30-平台信息Tab权限.sql`，新增迁移从 31 开始；执行/归档移动由用户手动处理。注意 08 历史上是预测唯一键脚本，已被 07 整合，不要复用；文件内部标题可能写旧编号，以文件名和目录实际顺序为准）。
+1. 文件名：`lottery_XX-描述.sql`（放在上级目录 `../myself-aoMen6HeCai/2.1-DB-Init数据库SQL/` **根目录**；XX 接着现有编号；当前最新为 `lottery_30-平台信息Tab权限.sql`，新增迁移从 31 开始；执行/归档移动由用户手动处理。注意 08 历史上是预测唯一键脚本，已被 07 整合，不要复用；文件内部标题可能写旧编号，以文件名和目录实际顺序为准）。
 2. 开头 `SET NAMES utf8mb4; USE lottery;`。
 3. 幂等：`IF NOT EXISTS`、`ON DUPLICATE KEY UPDATE`、`information_schema` 检查索引/字段。
 4. 应用：`node scripts/apply_sql_file.mjs <文件名>`（文件在根目录）；归档目录里的老文件如需执行，参数用 `（人工处理）已执行的SQL/<文件名>`。
@@ -685,7 +685,7 @@ curl -i -H "Origin: http://127.0.0.1:3000" \
 | `lib/sync/*` | 上游地址、拉取、比对、写入 |
 | `lib/loginAudit.ts` | 登录检查文案/登录结论 |
 | `app/api/config/*` | 配置管理接口 |
-| `../mysql-aoMen6HeCai/2.1-DB-Init数据库SQL/*.sql`（上级目录根目录） | 新生成/待执行 SQL（当前最新 lottery_24 挑码方案补充备选号码）；执行后由用户手动归档 |
+| `../myself-aoMen6HeCai/2.1-DB-Init数据库SQL/*.sql`（上级目录根目录） | 新生成/待执行 SQL（当前最新 lottery_24 挑码方案补充备选号码）；执行后由用户手动归档 |
 | `scripts/apply_sql_file.mjs` | 执行幂等 SQL 文件（参数为根目录文件名） |
 | `scripts/verify_*.mjs` | 只读/事务回滚验证脚本 |
 

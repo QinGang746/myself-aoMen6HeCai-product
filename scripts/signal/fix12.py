@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 s=s.replace("{ key: 'platform', label: '平台预测' }","{ key: 'platform', label: '是否上车' }",1)
 old="<Tabs value={tab} onChange={(_, v) => setTab(v)} variant=\"scrollable\" scrollButtons=\"auto\">"

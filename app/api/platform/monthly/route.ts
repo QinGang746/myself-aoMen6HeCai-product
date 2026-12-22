@@ -152,7 +152,7 @@ export async function GET(req: Request) {
       .map(({ type, channels, cells, hasKilled }) => ({ type, channels, cells, hasKilled }));
 
     const [focusRow] = await query<any>(
-      `SELECT COUNT(*) n FROM platform_info WHERE deleted_at IS NULL AND plat_focus = 1`,
+      `SELECT COUNT(*) n FROM platform_info WHERE deleted_at IS NULL AND plat_status = 1 AND plat_focus = 1`,
     );
     return json({ sheets, sheet, type, all, months, month, days, rows, blocks: out, focusCount: Number(focusRow?.n ?? 0) });
   } catch (e) { return errorJson(e); }

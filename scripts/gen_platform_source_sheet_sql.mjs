@@ -4,7 +4,7 @@ import path from 'node:path';
 import mysql from 'mysql2/promise';
 
 const root = path.resolve(import.meta.dirname, '..');
-const dir = path.resolve(root, '..', 'mysql-aoMen6HeCai', '2.1-DB-Init数据库SQL');
+const dir = path.resolve(root, '..', 'myself-aoMen6HeCai', '2.1-DB-Init数据库SQL');
 const target = path.join(dir, 'lottery_12-权限规则修正与系统授权.sql');
 const env = {};
 for (const line of fs.readFileSync(path.join(root, '.env.local'), 'utf8').split(/\r?\n/)) {

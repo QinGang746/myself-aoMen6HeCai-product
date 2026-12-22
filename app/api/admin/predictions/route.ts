@@ -52,8 +52,16 @@ export async function GET(req: Request) {
     const auth = await requireApiAuth(['admin.predictions']);
     if (!auth.ok) return auth.res;
     const sp = new URL(req.url).searchParams;
-    const latest = (await query<any>('SELECT MAX(draw_date) d FROM prediction_record WHERE deleted_at IS NULL'))[0]?.d as string | null;
-    const minDate = (await query<any>('SELECT MIN(draw_date) d FROM prediction_record WHERE deleted_at IS NULL'))[0]?.d as string | null;
+    const latest = (await query<any>(
+      `SELECT MAX(p.draw_date) d FROM prediction_record p
+         LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+        WHERE p.deleted_at IS NULL AND (i.id IS NULL OR i.plat_status = 1)`,
+    ))[0]?.d as string | null;
+    const minDate = (await query<any>(
+      `SELECT MIN(p.draw_date) d FROM prediction_record p
+         LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+        WHERE p.deleted_at IS NULL AND (i.id IS NULL OR i.plat_status = 1)`,
+    ))[0]?.d as string | null;
     const date = isDate(sp.get('date')) ? (sp.get('date') as string) : latest;
     if (!date) return json({ date: null, latest: null, minDate, rows: [], counts: {}, tabCounts: {}, issue: '' });
     // group 支持：重点关注平台(__focus__) / 全部(__all__)；type 为预测类型筛选

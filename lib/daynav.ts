@@ -70,7 +70,10 @@ export function issueFor(d: string) {
 async function issueForRaw(d: string) {
   const [draws, own] = await Promise.all([
     query<any>('SELECT issue_number i FROM draw_history WHERE draw_date = ? AND status = 1 ORDER BY id', [d]),
-    query<any>('SELECT DISTINCT issue_number i FROM prediction_record WHERE draw_date = ? AND deleted_at IS NULL', [d]),
+    query<any>(
+      `SELECT DISTINCT p.issue_number i FROM prediction_record p
+         LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+        WHERE p.draw_date = ? AND p.deleted_at IS NULL AND (i.id IS NULL OR i.plat_status = 1)`, [d]),
   ]);
   const issues = [...new Set<string>([...draws.map((x) => x.i), ...own.map((r) => r.i)])];
   let issue = issues[0] ?? '';

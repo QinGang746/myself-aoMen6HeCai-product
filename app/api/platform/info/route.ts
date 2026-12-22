@@ -15,12 +15,12 @@ export async function GET(req: Request) {
 
     const typeRows = await query<any>(
       `SELECT plat_type t, COUNT(*) n, SUM(ai_10_zonghe_paiming IS NOT NULL) ai
-         FROM platform_info WHERE deleted_at IS NULL GROUP BY plat_type`,
+         FROM platform_info WHERE deleted_at IS NULL AND plat_status = 1 GROUP BY plat_type`,
     );
     const types = typeRows.map((r) => r.t as string).sort((a, b) => orderIn(TYPE_ORDER, a) - orderIn(TYPE_ORDER, b));
     const type = types.includes(want) ? want : '';
 
-    const where = ['deleted_at IS NULL'];
+    const where = ['deleted_at IS NULL', 'plat_status = 1'];
     const params: any[] = [];
     if (focus) where.push('plat_focus = 1');
     if (type) { where.push('plat_type = ?'); params.push(type); }
@@ -38,7 +38,7 @@ export async function GET(req: Request) {
     );
 
     const [focusRow] = await query<any>(
-      `SELECT COUNT(*) n FROM platform_info WHERE deleted_at IS NULL AND plat_focus = 1`,
+      `SELECT COUNT(*) n FROM platform_info WHERE deleted_at IS NULL AND plat_status = 1 AND plat_focus = 1`,
     );
 
     return json({

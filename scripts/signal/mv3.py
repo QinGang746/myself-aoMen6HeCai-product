@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\view\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\view\page.tsx'
 s=open(p,encoding='utf-8').read()
 # helpers block out
 h0=s.index("// 与「生肖提取器」页保持一致的格子配色"); h1=s.index("export default function PredictionView()")

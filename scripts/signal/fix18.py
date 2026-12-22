@@ -1,5 +1,5 @@
 import re
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 # (1) remove footer alert
 s=re.sub(r"\n\s*<Alert severity=\"info\">\n\s*本页只做历史统计展示[^\n]*\n\s*</Alert>\n","\n",s,count=1)

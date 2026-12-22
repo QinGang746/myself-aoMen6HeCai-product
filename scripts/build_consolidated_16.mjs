@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import mysql from 'mysql2/promise';
 
-const root = path.join(process.cwd(), '..', 'mysql-aoMen6HeCai', '2.1-DB-Init数据库SQL');
+const root = path.join(process.cwd(), '..', 'myself-aoMen6HeCai', '2.1-DB-Init数据库SQL');
 const env = {};
 for (const line of fs.readFileSync(path.join(process.cwd(), '.env.local'), 'utf8').split(/\r?\n/)) {
   const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);

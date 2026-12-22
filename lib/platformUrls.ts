@@ -4,7 +4,7 @@ import { query } from '@/lib/db';
 export async function loadPlatformUrlMap(): Promise<Map<number, string | null>> {
   const rows = await query<{ id: number; url: string | null }>(
     `SELECT id, COALESCE(NULLIF(plat_web_url, ''), NULLIF(plat_url_display, '')) url
-       FROM platform_info WHERE deleted_at IS NULL`,
+       FROM platform_info WHERE deleted_at IS NULL AND plat_status = 1`,
   );
   return new Map(rows.map((r) => [Number(r.id), r.url || null]));
 }

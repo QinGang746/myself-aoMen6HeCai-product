@@ -20,7 +20,7 @@ for (const line of fs.readFileSync(path.join(root, '.env.local'), 'utf8').split(
   env[m[1]] = v;
 }
 
-const sqlFile = path.join(root, '..', 'mysql-aoMen6HeCai', '2.1-DB-Init数据库SQL', sqlName);
+const sqlFile = path.join(root, '..', 'myself-aoMen6HeCai', '2.1-DB-Init数据库SQL', sqlName);
 const sql = fs.readFileSync(sqlFile, 'utf8');
 
 const conn = await mysql.createConnection({

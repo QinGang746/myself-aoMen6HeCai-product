@@ -6,8 +6,8 @@ import { execSync } from 'node:child_process';
 import XLSX from 'xlsx';
 
 const root = path.resolve(import.meta.dirname, '..');
-const FILE = 'E:/qgTest_ClaudeCode/mysql-aoMen6HeCai/1.3-逻辑整理记录/波色号码对照表.xlsx';
-const OUT = path.join(root, '..', 'mysql-aoMen6HeCai', '2.1-DB-Init数据库SQL', 'lottery_14-号码对照落库.sql');
+const FILE = 'E:/qgTest_ClaudeCode/myself-aoMen6HeCai/1.3-逻辑整理记录/波色号码对照表.xlsx';
+const OUT = path.join(root, '..', 'myself-aoMen6HeCai', '2.1-DB-Init数据库SQL', 'lottery_14-号码对照落库.sql');
 const ZODIAC = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 const pad2 = (n) => String(n).padStart(2, '0');
 

@@ -1,4 +1,4 @@
-q=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\lib\analysis\focus.ts'
+q=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\lib\analysis\focus.ts'
 s=open(q,encoding='utf-8').read()
 s=s.replace("""  let maxRun = 1, r = 1;
   for (let i = 1; i < n; i++) { r = draws[i].zodiac === draws[i - 1].zodiac ? r + 1 : 1; if (r > maxRun) maxRun = r; }
@@ -12,7 +12,7 @@ s=s.replace("""  let maxRun = 1, r = 1;
 s=s.replace("    maxRun,\n  };","    maxRun, maxRunZodiac: draws[maxEnd]?.zodiac ?? null, maxRunDate: draws[maxEnd]?.date ?? null, recent,\n  };",1)
 open(q,'w',encoding='utf-8').write(s)
 
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 s=s.replace("gapMax: number | null; maxRun: number;","gapMax: number | null; maxRun: number; maxRunZodiac: string | null; maxRunDate: string | null;\n    recent: { date: string; issue: string; zodiac: string; rep: boolean }[];",1)
 a=s.index('            <Card title="连肖（特肖与上一期相同）"'); b=s.index("            </Card>",a)+len("            </Card>")

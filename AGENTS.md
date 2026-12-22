@@ -15,7 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 1. 新增菜单只写 `conf_menu`，不要默认 `INSERT conf_user_menu`；超级管理员角色直通，管理员/普通用户按需在「权限配置」手动授权。
 2. 角色默认页面在 `lib/auth/menus.ts`：管理员默认所有 business 页面（含配置管理业务页面，排除 system）；普通用户默认总览/历史数据/平台预测下的业务页面；新增业务页面自动进入默认。
 3. 写库用 `pool.query` / `conn.query`；`lib/db.ts` 的 `query()` 只用于 SELECT。
-4. 新增/修改 SQL 放上级目录 `mysql-aoMen6HeCai/2.1-DB-Init数据库SQL/lottery_XX-描述.sql`，必须幂等；用 `node scripts/apply_sql_file.mjs <文件名>` 执行。
+4. 新增/修改 SQL 放上级目录 `myself-aoMen6HeCai/2.1-DB-Init数据库SQL/lottery_XX-描述.sql`，必须幂等；用 `node scripts/apply_sql_file.mjs <文件名>` 执行。
 5. `platform_info.id` 不要重排；平台改名要同步 `prediction_record.platform_name/channel_name`，事务 + 查重 + 审计。
 6. `draw_history.special_*` 是 STORED 生成列，写入不要赋值。
 7. 不要自动启动/重启 Next 服务；构建用 `npx next build --webpack`。

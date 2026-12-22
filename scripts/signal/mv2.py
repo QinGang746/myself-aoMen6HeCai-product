@@ -1,4 +1,4 @@
-root=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product'
+root=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product'
 import os
 rd=lambda n: open(os.path.join(root,'scripts','signal',n),encoding='utf-8').read()
 helpers,right,stats=rd('_helpers.txt'),rd('_right.txt'),rd('_stats.txt')

@@ -1,5 +1,5 @@
 import re
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 a=s.index("function Mini("); b=s.index("function RideTag")
 s=s[:a]+'''function Mini({ label, value, hint, bg, fg }: { label: string; value: string; hint?: string; bg: string; fg: string }) {

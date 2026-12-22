@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 s=s.replace("<Table size=\"small\" stickyHeader sx={{ '& th, & td': { border: '1px solid #d5dce8', py: 0.75 }, '& th': { bgcolor: '#e9eff8', fontWeight: 700 } }}>",
 "<Table size=\"small\" stickyHeader sx={{ '& th, & td': { border: '1px solid #d5dce8', py: 0.5, px: 0.75, fontSize: 13, whiteSpace: 'nowrap' }, '& th': { bgcolor: '#e9eff8', fontWeight: 400 } }}>",1)

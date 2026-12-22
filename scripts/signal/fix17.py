@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 a=s.index("            {/* 一眼看全：关键数字 */}"); b=s.index("            <Card title=\"本月特码\"")
 jy=lambda f: "data.board.find((b) => b.key === '家野')?."+f

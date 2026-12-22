@@ -1,4 +1,4 @@
-r=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\api\platform\focus\route.ts'
+r=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\api\platform\focus\route.ts'
 s=open(r,encoding='utf-8').read()
 s=s.replace("""    const channels = [...chans.values()].map((c) => ({
       id: c.pid, type: c.t, platform: c.p, channel: c.c ?? '', content: c.content, ...streakOf""","""    const riskRows = ids.length ? await query<any>('SELECT id, ai_04_fengxian_dengji risk FROM platform_info WHERE id IN (?)', [ids]) : [];
@@ -6,7 +6,7 @@ s=s.replace("""    const channels = [...chans.values()].map((c) => ({
     const channels = [...chans.values()].map((c) => ({
       id: c.pid, type: c.t, platform: c.p, channel: c.c ?? '', risk: riskBy.get(c.pid) ?? null, content: c.content, ...streakOf""",1)
 open(r,'w',encoding='utf-8').write(s)
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 s=s.replace("id: number; type: string; platform: string; channel: string; content: string;","id: number; type: string; platform: string; channel: string; risk: string | null; content: string;",1)
 # 3-state sort: desc -> asc -> none

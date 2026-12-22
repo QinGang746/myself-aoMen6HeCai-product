@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 a=s.index("              <TableContainer sx={{ border: '1px solid #b9c5da', borderRadius: 1 }}>\n                <Table size=\"small\" sx={{ '& th, & td'")
 e="              </TableContainer>\n"

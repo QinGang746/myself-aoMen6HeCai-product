@@ -1,5 +1,5 @@
-p = r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
-blk = open(r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\scripts\signal\focus_platform_block.txt', encoding='utf-8').read()
+p = r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
+blk = open(r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\scripts\signal\focus_platform_block.txt', encoding='utf-8').read()
 s = open(p, encoding='utf-8').read()
 a = s.index("          {tab === 'platform' && (<>")
 b = s.index("          </>)}", a)

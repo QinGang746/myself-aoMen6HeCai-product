@@ -21,6 +21,7 @@ export async function loadPredictionView(date: string, withRecent = true) {
            FROM prediction_record p
            JOIN platform_info i ON i.id = p.platform_id
           WHERE p.deleted_at IS NULL AND i.deleted_at IS NULL AND p.draw_date = ?
+            AND i.plat_status = 1
             AND p.prediction_content IS NOT NULL AND p.prediction_content <> ''
             AND p.source_sheet <> '其它预测'
             AND p.predict_type IN ('4肖', '6肖', '7肖', '8肖', '9肖')
@@ -58,16 +59,18 @@ export async function buildPredictionViewResponse(want: string, withRecent: bool
   let date: string | null = isDate(want) ? want : null;
   if (!date) {
     const latest = (await query<any>(
-      `SELECT MAX(draw_date) d FROM prediction_record
-        WHERE deleted_at IS NULL AND prediction_content IS NOT NULL AND prediction_content <> ''
-          AND source_sheet <> '其它预测'
-          AND predict_type IN ('4肖', '6肖', '7肖', '8肖', '9肖')`,
+      `SELECT MAX(p.draw_date) d FROM prediction_record p
+         LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+        WHERE p.deleted_at IS NULL AND (i.id IS NULL OR i.plat_status = 1)
+          AND p.prediction_content IS NOT NULL AND p.prediction_content <> ''
+          AND p.source_sheet <> '其它预测'
+          AND p.predict_type IN ('4肖', '6肖', '7肖', '8肖', '9肖')`,
     ))[0]?.d as string | null;
     date = latest ?? null;
   }
   if (!date) return { date: null, issue: null, hasDraw: false, platforms: [], recent: [] };
   const { platforms, recent } = await loadPredictionView(date, withRecent);
-  const nav = await dayNavData(SHEETS, { nonEmpty: true, types: ['4肖', '6肖', '7肖', '8肖', '9肖'], excludeSheets: ['其它预测'] });
+  const nav = await dayNavData(SHEETS, { nonEmpty: true, types: ['4肖', '6肖', '7肖', '8肖', '9肖'], excludeSheets: ['其它预测'], usePlatformSheet: true });
   const iss = await issueFor(date);
   return { date, issue: iss.issue, hasDraw: iss.hasDraw, nav, platforms, recent };
 }

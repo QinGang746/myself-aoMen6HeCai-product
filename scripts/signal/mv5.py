@@ -1,5 +1,5 @@
 import os
-root=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product'
+root=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product'
 J=lambda *a: os.path.join(root,*a)
 # A: pane component = old page, parametrised
 s=open(J('app','platform','view','page.tsx'),encoding='utf-8').read()

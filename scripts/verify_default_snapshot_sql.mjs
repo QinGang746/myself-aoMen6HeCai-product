@@ -16,7 +16,7 @@ for (const line of fs.readFileSync(path.join(root, '.env.local'), 'utf8').split(
 
 const sqlFile = process.argv[2]
   ? path.resolve(process.argv[2])
-  : path.join(root, '..', 'mysql-aoMen6HeCai', '2.1-DB-Init数据库SQL', 'lottery_21-系统版阈值默认值-整合版.sql');
+  : path.join(root, '..', 'myself-aoMen6HeCai', '2.1-DB-Init数据库SQL', 'lottery_21-系统版阈值默认值-整合版.sql');
 const sql = fs.readFileSync(sqlFile, 'utf8');
 const m = sql.match(/VALUES \(1, '([\s\S]*?)', NULL\)/);
 if (!m) throw new Error('SQL 中未找到默认值 JSON');

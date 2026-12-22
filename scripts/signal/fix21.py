@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 s=s.replace("""                    <Typography sx={{ position: 'absolute', left: 8, top: 4, fontSize: 13, fontWeight: 700 }}>当前已过 {since} 期</Typography>
                   </Box>""","""                    <Typography sx={{ position: 'absolute', left: 8, top: 2, fontSize: 13, fontWeight: 700 }}>当前已过 {since} 期</Typography>

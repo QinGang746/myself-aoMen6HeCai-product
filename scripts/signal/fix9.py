@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 s=s.replace("只看重点（开车中 / 3 断以上）","只看重点",1)
 s=s.replace("""sx={{ '& .MuiToggleButton-root': { px: 1.5, fontWeight: 600, color: '#455a7c', borderColor: '#9db3d6' },

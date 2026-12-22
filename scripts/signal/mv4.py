@@ -1,4 +1,4 @@
-root=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product'
+root=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product'
 # lib: recent optional
 p=root+r'\lib\platformView.ts'
 s=open(p,encoding='utf-8').read()

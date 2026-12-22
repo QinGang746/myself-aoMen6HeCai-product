@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 a=s.index('            <Card title="连肖（特肖与上一期相同）"')
 b=s.index("              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>\n                <Mini",a)

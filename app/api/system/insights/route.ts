@@ -34,7 +34,8 @@ export async function GET(req: Request) {
          FROM draw_history h
          LEFT JOIN prediction_record p
            ON p.deleted_at IS NULL AND p.platform_id IS NOT NULL AND p.draw_date = h.draw_date
-        WHERE h.status = 1
+         LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+        WHERE h.status = 1 AND (p.id IS NULL OR i.id IS NULL OR i.plat_status = 1)
         GROUP BY DATE_FORMAT(h.draw_date,'%Y-%m-%d')
         ORDER BY d DESC`,
     );
@@ -75,12 +76,14 @@ export async function GET(req: Request) {
     const omissions = buildOmissionSignals(draws, month, rules, numberMap, sensitivity);
 
     const predictionRows = (await query<any>(
-      `SELECT platform_id pid, predict_type t, platform_name p, channel_name c,
-              DATE_FORMAT(draw_date,'%Y-%m-%d') d, hit_result h, prediction_content pc
-         FROM prediction_record
-        WHERE deleted_at IS NULL AND platform_id IS NOT NULL
-          AND hit_result IN ('命中','未命中','待开奖') ${until ? untilSql : ''}
-        ORDER BY platform_id, draw_date, id`,
+      `SELECT p.platform_id pid, p.predict_type t, p.platform_name p, p.channel_name c,
+              DATE_FORMAT(p.draw_date,'%Y-%m-%d') d, p.hit_result h, p.prediction_content pc
+         FROM prediction_record p
+         LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
+        WHERE p.deleted_at IS NULL AND p.platform_id IS NOT NULL
+          AND (i.id IS NULL OR i.plat_status = 1)
+          AND p.hit_result IN ('命中','未命中','待开奖') ${until ? untilSql : ''}
+        ORDER BY p.platform_id, p.draw_date, p.id`,
       untilArgs,
     )).map<PredictionRow>((r) => ({
       pid: Number(r.pid), type: r.t, platform: r.p, channel: r.c ?? '', date: r.d, hit: r.h === '命中',

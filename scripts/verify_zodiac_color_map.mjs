@@ -3,7 +3,7 @@
 import { execSync } from 'node:child_process';
 import XLSX from 'xlsx';
 
-const FILE = 'E:/qgTest_ClaudeCode/mysql-aoMen6HeCai/1.3-逻辑整理记录/波色号码对照表.xlsx';
+const FILE = 'E:/qgTest_ClaudeCode/myself-aoMen6HeCai/1.3-逻辑整理记录/波色号码对照表.xlsx';
 const ZODIAC = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 const RED = new Set([1, 2, 7, 8, 12, 13, 18, 19, 23, 24, 29, 30, 34, 35, 40, 45, 46]);
 const BLUE = new Set([3, 4, 9, 10, 14, 15, 20, 25, 26, 31, 36, 37, 41, 42, 47, 48]);

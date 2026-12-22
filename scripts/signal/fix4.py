@@ -1,4 +1,4 @@
-p=r'E:\qgTest_ClaudeCode\mysql-aoMen6HeCai-product\app\platform\focus\page.tsx'
+p=r'E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product\app\platform\focus\page.tsx'
 s=open(p,encoding='utf-8').read()
 s=s.replace("<TableCell align=\"right\">当前连中/连断</TableCell>\n","")
 s=s.replace("""<TableCell align="right">历史最高连中</TableCell><TableCell align="right">历史最高连断</TableCell>""","""{(['maxHit', 'maxMiss'] as const).map((k) => (
