@@ -7,6 +7,7 @@ import { requireApiAuth, requireApiAuthAll } from '@/lib/auth/guard';
 import { writeActionLog } from '@/lib/auth/actionLog';
 import { clientIp } from '@/lib/auth/session';
 import { cacheInvalidate } from '@/lib/cache';
+import { currentStreaks } from '@/lib/streakDb';
 
 // 预测数据录入：按天列表 + 增删改（删除为软删除 deleted_at）
 const HIT = ['命中', '未命中', '待开奖'];
@@ -80,7 +81,8 @@ export async function GET(req: Request) {
     const rows = await query<any>(
       `SELECT p.id, p.draw_date, p.draw_year, p.issue_number, p.predict_type, p.platform_id, p.platform_name, p.channel_name,
               COALESCE(i.source_sheet, p.source_sheet) AS source_sheet,
-              p.url_display, p.prediction_content, p.killed_content, p.hit_result, p.remark, p.source_file, p.updated_at
+              p.url_display, p.prediction_content, p.killed_content, p.hit_result, p.remark, p.source_file, p.updated_at,
+              COALESCE(i.plat_hist_max_hit, '') AS hist_hit, COALESCE(i.plat_hist_max_miss, '') AS hist_miss
        FROM prediction_record p
        LEFT JOIN platform_info i ON i.id = p.platform_id AND i.deleted_at IS NULL
        WHERE p.draw_date = ? AND p.deleted_at IS NULL
@@ -103,7 +105,9 @@ export async function GET(req: Request) {
     // 占位行：当前分组下启用平台当日无预测记录者（仅展示、不入库；填写预测内容保存时才创建记录）
     const [plats, existIds, focusRows] = await Promise.all([
       query<any>(
-        `SELECT id, plat_name, plat_predict_name, plat_type, source_sheet FROM platform_info
+        `SELECT id, plat_name, plat_predict_name, plat_type, source_sheet,
+                COALESCE(plat_hist_max_hit, '') hist_hit, COALESCE(plat_hist_max_miss, '') hist_miss
+           FROM platform_info
           WHERE deleted_at IS NULL AND plat_status = 1
             ${group ? 'AND source_sheet IN (?)' : ''} AND plat_type IN (?)
             ${focus ? 'AND plat_focus = 1' : ''}
@@ -114,12 +118,19 @@ export async function GET(req: Request) {
     ]);
     const focusCount = Number(focusRows[0]?.n ?? 0);
     const have = new Set(existIds.map((r) => Number(r.pid)));
-    const placeholders = plats.filter((p) => !have.has(Number(p.id))).map((p) => ({
+    const placeholders: any[] = plats.filter((p) => !have.has(Number(p.id))).map((p) => ({
       id: null, placeholder: true, draw_date: date, draw_year: Number(date.slice(0, 4)), issue_number: sel.issue,
       predict_type: p.plat_type, platform_id: p.id, platform_name: p.plat_name, channel_name: p.plat_predict_name,
       source_sheet: p.source_sheet, url_display: null, prediction_content: '', killed_content: '',
       hit_result: '待开奖', remark: null, source_file: null, updated_at: null,
+      hist_hit: p.hist_hit ?? '', hist_miss: p.hist_miss ?? '',
     }));
+
+    // 当前连势：对本次展示的全部平台统一计算（与重点关注平台连势同口径）
+    const pids = [...rows.map((r: any) => Number(r.platform_id)), ...placeholders.map((p) => Number(p.platform_id))];
+    const streaks = await currentStreaks(pids);
+    for (const r of rows) r.cur_streak = streaks.get(Number(r.platform_id)) ?? null;
+    for (const p of placeholders) p.cur_streak = streaks.get(Number(p.platform_id)) ?? null;
     // 「今天」是哪一期：日期由浏览器传入（服务器时区可能不同）
     const todayParam = isDate(sp.get('today')) ? (sp.get('today') as string) : date;
     const td = todayParam === date ? sel : await issueFor(todayParam);
@@ -166,6 +177,7 @@ export async function POST(req: Request) {
         [year, v.sheet, info.plat_type, info.id, info.plat_url_name, urls.display, urls.target, v.content, v.killed, v.hit, v.remark, SOURCE_TAG, old.id]);
       await writeActionLog({ operator: auth.user, action: 'PRED_CREATE', module: 'prediction', ip: clientIp(req), detail: `恢复预测 ${b.date} 第${v.issue}期 ${info.plat_name}·${info.plat_predict_name}：${v.content}` });
       cacheInvalidate('platformCleanSummary');
+      cacheInvalidate('predStreaks:');
       return json({ id: old.id, restored: true });
     }
     const [res]: any = await pool.query(
@@ -174,6 +186,7 @@ export async function POST(req: Request) {
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, vals);
     await writeActionLog({ operator: auth.user, action: 'PRED_CREATE', module: 'prediction', ip: clientIp(req), detail: `新增预测 ${b.date} 第${v.issue}期 ${info.plat_name}·${info.plat_predict_name}：${v.content}` });
     cacheInvalidate('platformCleanSummary');
+    cacheInvalidate('predStreaks:');
     return json({ id: res.insertId });
   } catch (e: any) {
     if (e?.errno === 1062) return bad('该日期、期号下已存在这个栏目的记录', 409);
@@ -202,6 +215,7 @@ export async function PUT(req: Request) {
     const changed = cur.prediction_content !== content ? `「${cur.prediction_content}」→「${content}」` : `「${content}」`;
     await writeActionLog({ operator: auth.user, action: 'PRED_UPDATE', module: 'prediction', ip: clientIp(req), detail: `编辑预测 ${cur.draw_date} 第${cur.issue_number}期 ${cur.platform_name}·${cur.channel_name ?? ''}：${changed}；备注 ${(cur.remark ?? '') || '—'}→${remark || '—'}` });
     cacheInvalidate('platformCleanSummary');
+    cacheInvalidate('predStreaks:');
     return json({ id });
   } catch (e: any) {
     if (e?.errno === 1062) return bad('修改后与已有记录重复（同日期、期号、栏目）', 409);
@@ -228,6 +242,7 @@ export async function DELETE(req: Request) {
         detail: `批量删除预测：${Number(res?.affectedRows ?? 0)} 条（请求 ${ids.length}）`,
       });
       cacheInvalidate('platformCleanSummary');
+      cacheInvalidate('predStreaks:');
       cacheInvalidate('signals:');
       return json({ deleted: Number(res?.affectedRows ?? 0) });
     }
@@ -240,6 +255,7 @@ export async function DELETE(req: Request) {
     if (!res.affectedRows) return bad('记录不存在或已被删除', 404);
     await writeActionLog({ operator: auth.user, action: 'PRED_DELETE', module: 'prediction', ip: clientIp(req), detail: `删除预测 ${cur.draw_date} 第${cur.issue_number}期 ${cur.platform_name}·${cur.channel_name ?? ''}：「${cur.prediction_content}」` });
     cacheInvalidate('platformCleanSummary');
+    cacheInvalidate('predStreaks:');
     cacheInvalidate('signals:');
     return json({ id });
   } catch (e) { return errorJson(e); }

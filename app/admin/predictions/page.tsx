@@ -67,12 +67,14 @@ function FormRow({ label, required, hint, error, children }: { label: string; re
 const COLS = [
   { k: 'idx', t: '序号', b: 0, w: 48 }, { k: 'issue', t: '期号', b: 0, w: 72 }, { k: 'sheet', t: '分类', b: 0, w: 100 }, { k: 'type', t: '类型', b: 0, w: 64 },
   { k: 'platform', t: '平台', b: 1, w: 90 }, { k: 'channel', t: '栏目', b: 1, w: 110 },
-  { k: 'content', t: '预测内容', b: 2, w: 190 }, { k: 'killed', t: '被杀', b: 2, w: 110 }, { k: 'hit', t: '结果', b: 2, w: 84 },
-  { k: 'remark', t: '备注', b: 3, w: 100 }, { k: 'src', t: '来源', b: 3, w: 56 },
-  { k: 'op', t: '操作', b: 4, w: 84 },
+  { k: 'cur', t: '当前连势', b: 2, w: 76 }, { k: 'histHit', t: '历史连中', b: 2, w: 76 }, { k: 'histMiss', t: '历史连断', b: 2, w: 76 },
+  { k: 'content', t: '预测内容', b: 3, w: 190 }, { k: 'killed', t: '被杀', b: 3, w: 110 }, { k: 'hit', t: '结果', b: 3, w: 84 },
+  { k: 'remark', t: '备注', b: 4, w: 100 }, { k: 'src', t: '来源', b: 4, w: 56 },
+  { k: 'op', t: '操作', b: 5, w: 84 },
 ];
 const BLOCKS = [
   { t: '基本信息', bg: '#b4c7e7', sub: '#dfe6f3' }, { t: '平台信息', bg: '#c9d3ea', sub: '#e4e9f5' },
+  { t: '平台连势', bg: '#d6e3c8', sub: '#eaf2df' },
   { t: '预测与结果（重点）', bg: '#F4B183', sub: KEY_BG }, { t: '其它', bg: GRAY, sub: '#ececec' }, { t: '', bg: GRAY, sub: '#ececec' },
 ];
 const isLast = (i: number) => i === COLS.length - 1 || COLS[i + 1].b !== COLS[i].b;
@@ -86,7 +88,7 @@ export default function PredictionEntry() {
   const canFillDefault = permissions.includes('admin.predictions.fillDefault');
   const canRecalc = permissions.includes('admin.predictions.recalc');
   const cols = canEdit ? COLS : COLS.filter((c) => c.k !== 'op');
-  const blocks = canEdit ? BLOCKS : BLOCKS.slice(0, 4);
+  const blocks = canEdit ? BLOCKS : BLOCKS.slice(0, 5);
 
   // 权限被撤销后立即关闭已经打开的表单/删除确认/导入弹窗，避免继续提交
   useEffect(() => { if (!canEdit) { setForm(null); setDel(null); } }, [canEdit]);
@@ -144,9 +146,11 @@ export default function PredictionEntry() {
     const real = shown.filter((r) => !r.placeholder);
     if (!real.length) return;
     downloadCsv(`预测数据-${cur}-${groupLabel}.csv`,
-      ['日期', '期号', '分类', '类型', '平台', '栏目', '预测内容', '被杀', '结果', '备注', '来源'],
+      ['日期', '期号', '分类', '类型', '平台', '栏目', '当前连势', '历史连中', '历史连断', '预测内容', '被杀', '结果', '备注', '来源'],
       real.map((r) => [
         cur, r.issue_number, r.source_sheet, typeLabel(r), r.platform_name, r.channel_name,
+        r.cur_streak ? `${r.cur_streak.n}连${r.cur_streak.status === 'hit' ? '中' : r.cur_streak.status === 'miss' ? '断' : ''}` : '',
+        r.hist_hit ?? '', r.hist_miss ?? '',
         r.prediction_content, r.killed_content, isPlaceholderContent(r.prediction_content) ? '不计' : r.hit_result, r.remark, r.source_file === '手工录入' ? '手工' : '导入',
       ]));
     logExport({ page: '/admin/predictions', title: '预测数据', format: 'csv', actionCode: 'admin.predictions.csv', scope: `${cur} · ${groupLabel}`, rows: real.length });
@@ -281,6 +285,19 @@ export default function PredictionEntry() {
         const skip = !r.placeholder && isPlaceholderContent(r.prediction_content);
         return [skip ? '不计' : r.hit_result, { ...st, fontSize: 12, background: skip ? '#f1f3f7' : HIT_BG[r.hit_result], color: skip ? '#6b7788' : HIT_FG[r.hit_result] }];
       }
+      case 'cur': {
+        const cs = r.cur_streak as { n: number; status: 'hit' | 'miss' | 'none'; asOf: string | null } | null | undefined;
+        if (!cs || cs.status === 'none' || !cs.n) return ['—', { ...st, color: '#9aa5b1', fontSize: 12 }];
+        const hit = cs.status === 'hit';
+        return [
+          <Tooltip title={`截至 ${cs.asOf ?? '最近已结算期'}：连续${hit ? '命中' : '未命中'} ${cs.n} 期`}>
+            <span style={{ fontWeight: 700, fontSize: 12, color: hit ? '#2e7d32' : '#c62828' }}>{cs.n}连{hit ? '中' : '断'}</span>
+          </Tooltip>,
+          { ...st, fontSize: 12 },
+        ];
+      }
+      case 'histHit': return [r.hist_hit || '—', { ...st, fontSize: 12, color: r.hist_hit ? '#2e7d32' : '#9aa5b1' }];
+      case 'histMiss': return [r.hist_miss || '—', { ...st, fontSize: 12, color: r.hist_miss ? '#c62828' : '#9aa5b1' }];
       case 'remark': return [r.remark, { ...st, textAlign: 'left' }];
       case 'src': return [r.placeholder ? '占位' : (r.source_file === '手工录入' ? '手工' : '导入'), { ...st, color: '#6b7788' }];
       default: return [
@@ -381,7 +398,7 @@ export default function PredictionEntry() {
               {!data.hasDraw && rows.length > 0 && ' 该日期开奖库暂无开奖结果。'}
             </div>
             <div className="pf-scroll pe-scroll">
-              <table className="pf-tb pf-grid" style={{ minWidth: canEdit ? 1100 : 1016, width: '100%' }}>
+              <table className="pf-tb pf-grid" style={{ minWidth: canEdit ? 1330 : 1246, width: '100%' }}>
                 <thead>
                   <tr>
                     {blocks.map((b, bi) => {

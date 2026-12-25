@@ -1,7 +1,7 @@
 # 澳门六合彩数据看板 · AI 开发必读（PROJECT_GUIDE）
 
 > 适用目录：`E:\qgTest_ClaudeCode\myself-aoMen6HeCai-product`
-> 最后更新：2026-12-11（本次增量核实见 0.1）
+> 最后更新：2026-12-23（本次增量核实见 0.1）
 > 用途：换 AI 模型/新会话接手时，先读这份文档，避免踩项目约定和历史坑。
 
 ---
@@ -12,10 +12,12 @@
 
 是 git 仓库（3 个提交起步）；不要依赖 git 历史描述业务细节。改代码前先读本文件。
 
-### 0.1 2026-12-11 核实的关键增量
+### 0.1 2026-12-23 / 12-11 核实的关键增量
 
 > 本节是 12-01 之后的实际变化。下文旧章节若与本条冲突，以本节和数据库实际状态为准。
 
+- **预测数据（录入）新增 3 列（2026-12-23）**：右侧列表「平台连势」块新增 `当前连势 / 历史连中 / 历史连断`。当前连势由 `lib/streakDb.ts` 的 `currentStreaks()` 计算：按平台取最近 60 条，复用 `lib/streak.ts` 的 `computeStreakStats`（占位中断连中、不中断连断，待开奖跳过），**平台级数据与所选日期无关**，按平台 id 集合缓存 30 秒，预测增删改后 `cacheInvalidate('predStreaks:')` 失效。历史连中/连断直接取 `platform_info.plat_hist_max_hit/miss`（需在平台信息页点「计算历史连势」刷新）。CSV 导出同步增加这 3 列。
+- **开奖同步上游地址自动切换（2026-12-23）**：`lib/sync/active.ts` 把「当前生效地址」持久化到 `conf_system_setting.sync_upstream_url`（跨 route bundle 共享，不用进程内变量）。`GET /api/admin/sync/health` 探测 `lib/sync/config.ts` 的候选 hosts：**当前生效地址可用则保持；不可用则选耗时最短的可用地址写回**；全部不可用则保持原地址并返回 `usable=0`。`compareRecent` / `applyDiff` 未显式传 base 时默认读取该地址；返回体新增 `upstreamBase`。页面显示「当前生效」标记与切换提示。
 - **业务版「重点关注」已下线（lottery_29 已执行）**：`overview.insights` 及 11 行菜单全部 `status=0` 停用；`conf_insight_rule` 已清空（18 行）；`insight_sensitivity / insight_grade_bounds` KV 已删；页面 `/insights` 重定向到 `/system/insights`；`app/api/insights/*` 路由已删除；`components/insights/*Panel` 仍共用（默认 `apiBase='/api/system/insights'`）。**阈值只剩系统版一套：`conf_insight_rule_sys` + `sys_insight_*` KV。** 备份在 `backups/insights-biz-offline-backup-2026-12-11.json`（菜单 11 行 + 授权 25 行 + 规则 18 行 + KV 2 条，可整表回滚）。
 - **体验改造批次1（2026-12-11，无 DB 变更）**：① 统一确认弹窗 `components/ConfirmProvider.tsx`（挂根布局，`useConfirm()` 返回 `(text, opts?) => Promise<boolean>`，与 `window.confirm` 同构），**全部 22 处原生 `window.confirm` 已替换**（8 个文件），删除/清理类带红色危险确认（`{ danger: true }`）；新页面**不要再用 `window.confirm`**，一律 `const confirm = useConfirm(); await confirm('文案', { danger: true })`。② 新增全局路由边界 `app/error.tsx`（可重试+错误详情）、`app/loading.tsx`（Suspense 兜底）、`app/not-found.tsx`。③ `components/useApi.ts` catch 区分网络失败（`fetch failed` → 「网络请求失败：请检查网络或稍后重试」）与其它异常。
 - **平台信息页拆分（2026-12-11，纯重构行为不变）**：`app/config/platforms/page.tsx` 从 2093 行减到 662 行，拆出 `InfoTab.tsx`（322 行，平台信息列表 Tab，自带 useApi 查询与 toggleFocus/toggleHistSort）与 `CleanTab.tsx`（1286 行，数据清洗 Tab，全部清洗 state/函数/JSX 自含）。父级 page.tsx 保留：页级 Tab 切换、编辑/补录弹窗（predEdit 状态 + savePredEdit/deletePredEdit）、EditPlatformDialog、Snackbar。**联动方式**：CleanTab 的 `openPredEdit` 走 props（弹窗在父级）；保存/删除成功后父级 `cleanRefresh++` → CleanTab `refreshKey` 变化重载概览；CleanTab 写库后 `onRefreshMain()` → 父级 `tick++` 刷新主列表。本地 CellChip（浅色小标签）为 InfoTab/CleanTab 共用。

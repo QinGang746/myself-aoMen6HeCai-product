@@ -13,8 +13,9 @@ type Item = {
   db: null | { numbers: number[]; status: number; draw_date: string };
   fields: string[];
 };
-type Cmp = { items: Item[]; summary: Record<string, number>; upstreamCount: number; fetchedMs: number };
-type Host = { name: string; url: string; ok: boolean; http: number; ms: number; latest: string | null; error?: string; checkedAt: string };
+type Cmp = { items: Item[]; summary: Record<string, number>; upstreamCount: number; fetchedMs: number; upstreamBase?: string };
+type Host = { name: string; url: string; ok: boolean; http: number; ms: number; latest: string | null; error?: string; checkedAt: string; active?: boolean };
+type HealthResp = { hosts: Host[]; activeUrl: string; previousUrl: string; switched: boolean; usable: number };
 
 const LABEL: Record<Cat, string> = { new: '新增', changed: '有差异', fix: '异常待修复', same: '一致', error: '无法入库' };
 const COLOR: Record<Cat, 'success' | 'warning' | 'info' | 'default' | 'error'> = {
@@ -40,6 +41,7 @@ export default function SyncPage() {
   const [msg, setMsg] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [hosts, setHosts] = useState<Host[] | null>(null);
+  const [activeUrl, setActiveUrl] = useState('');
   const [results, setResults] = useState<{ key: string; ok: boolean; action?: string; message: string }[] | null>(null);
   const [recent, setRecent] = useState<any[]>([]);
   const [recentErr, setRecentErr] = useState('');
@@ -93,14 +95,25 @@ export default function SyncPage() {
       const r = await api<Cmp>('/api/admin/sync/compare', { count: 50 });
       setCmp(r);
       setPicked(new Set(r.items.filter((i) => DEFAULT_SELECT.includes(i.category)).map((i) => i.up.key)));
-      setMsg({ type: 'info', text: `已拉取上游 ${r.upstreamCount} 条（${r.fetchedMs} ms），请核对后再写入。` });
-    } catch (e) { setMsg({ type: 'error', text: `拉取失败：${(e as Error).message}` }); }
+      setMsg({ type: 'info', text: `已从 ${r.upstreamBase ?? '上游'} 拉取 ${r.upstreamCount} 条（${r.fetchedMs} ms），请核对后再写入。` });
+    } catch (e) { setMsg({ type: 'error', text: `拉取失败：${(e as Error).message}。若为上游地址失效，请先点「检查上游地址」自动切换可用地址后再试。` }); }
     finally { setBusy(null); }
   }
 
   async function checkHosts() {
     setBusy('health');
-    try { setHosts((await api<{ hosts: Host[] }>('/api/admin/sync/health')).hosts); }
+    try {
+      const r = await api<HealthResp>('/api/admin/sync/health');
+      setHosts(r.hosts);
+      setActiveUrl(r.activeUrl);
+      if (r.usable === 0) {
+        setMsg({ type: 'error', text: '所有候选上游地址均不可用；「拉取近 50 期并对比」仍会使用当前生效地址，建议稍后重试或改用本地 JSON 导入。' });
+      } else if (r.switched) {
+        setMsg({ type: 'success', text: `已自动切换可用地址：${r.activeUrl}（原地址 ${r.previousUrl} 不可用）。现在点「拉取近 50 期并对比」会用新地址。` });
+      } else {
+        setMsg({ type: 'info', text: `当前生效地址可用：${r.activeUrl}，无需切换。` });
+      }
+    }
     catch (e) { setMsg({ type: 'error', text: `地址检查失败：${(e as Error).message}` }); }
     finally { setBusy(null); }
   }
@@ -223,10 +236,16 @@ export default function SyncPage() {
 
       <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
         <Typography sx={{ fontWeight: 600, mb: 1 }}>上游地址检查</Typography>
-        {!hosts && <Typography variant="body2" color="text.secondary">点击“检查上游地址”查看各地址状态（只读）。</Typography>}
+        {!hosts && <Typography variant="body2" color="text.secondary">点击“检查上游地址”查看各地址状态；可用地址会自动设为「拉取近 50 期并对比」使用的地址。</Typography>}
+        {hosts && activeUrl && (
+          <Typography variant="body2" sx={{ mb: 1, color: 'text.secondary' }}>
+            当前生效地址：<b>{activeUrl}</b>
+          </Typography>
+        )}
         {hosts && hosts.map((h) => (
           <Typography key={h.url} variant="body2" sx={{ mb: 0.5 }}>
             <Chip size="small" label={h.ok ? '可用' : '不可用'} color={h.ok ? 'success' : 'error'} sx={{ mr: 1 }} />
+            {h.active && <Chip size="small" label="当前生效" color="primary" variant="outlined" sx={{ mr: 1 }} />}
             {h.name}：{h.url}
             {h.ok ? `（${h.ms} ms，最新 ${h.latest}）` : `（${h.error ?? `HTTP ${h.http}`}）`}
           </Typography>

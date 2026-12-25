@@ -2,6 +2,7 @@ import { query, pool } from '@/lib/db';
 import { lunarYearOf, zodiacOf, colorOf } from '@/lib/drawImport';
 import { fetchRecent } from '@/lib/sync/upstream';
 import { SYNC_CONFIG } from '@/lib/sync/config';
+import { loadActiveUrl } from '@/lib/sync/active';
 
 const ZODIAC_SET = new Set('鼠牛虎兔龙蛇马羊猴鸡狗猪'.split(''));
 const WUXING_SET = new Set(['金', '木', '水', '火', '土']);
@@ -74,9 +75,11 @@ function sameArr(a: unknown, b: unknown) {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
 
-// 拉取上游近期数据，和数据库比对（不写库）
-export async function compareRecent(game = SYNC_CONFIG.game, count = SYNC_CONFIG.recentCount, base = SYNC_CONFIG.hosts[0].url) {
-  const { records, ms } = await fetchRecent(base, game, count);
+// 拉取上游近期数据，和数据库比对（不写库）。
+// base 不传时使用「当前生效地址」（由检查上游地址自动选择并持久化）。
+export async function compareRecent(game = SYNC_CONFIG.game, count = SYNC_CONFIG.recentCount, base?: string) {
+  const baseUrl = base ?? await loadActiveUrl();
+  const { records, ms } = await fetchRecent(baseUrl, game, count);
   const seen = new Set<string>();
   const ups: UpRow[] = [];
   for (const r of records) {
@@ -113,7 +116,7 @@ export async function compareRecent(game = SYNC_CONFIG.game, count = SYNC_CONFIG
   });
 
   const summary = items.reduce<Record<string, number>>((s, i) => ({ ...s, [i.category]: (s[i.category] ?? 0) + 1 }), {});
-  return { game, count, fetchedMs: ms, upstreamCount: records.length, items, summary };
+  return { game, count, upstreamBase: baseUrl, fetchedMs: ms, upstreamCount: records.length, items, summary };
 }
 
 function toDb(r: any) {
@@ -124,7 +127,7 @@ function toDb(r: any) {
 }
 
 // 写入：只写入用户勾选的期（服务端重新拉取并重新比对，不信任前端传来的数据）
-export async function applyDiff(keys: string[], game = SYNC_CONFIG.game, base = SYNC_CONFIG.hosts[0].url) {
+export async function applyDiff(keys: string[], game = SYNC_CONFIG.game, base?: string) {
   const cmp = await compareRecent(game, SYNC_CONFIG.recentCount, base);
   const want = new Set(keys);
   const results: { key: string; ok: boolean; action?: string; message: string }[] = [];
